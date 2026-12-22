@@ -1,5 +1,11 @@
 # KITE-TETHER KARTS
 
+[![make.fun · best-kart-racer-game-20261222-1600](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/ARlo9812/kite-tether-karts/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/ARlo9812/kite-tether-karts/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+
+Built for the [Make.fun kart racer bounty](https://make.fun/bounty/best-kart-racer-game-20261222-1600).
+
 **Your kite pulls you — raise it for speed, dive it under bridges.**
 
 A kart racer with no engines. Every kart on the grid is hauled along a
