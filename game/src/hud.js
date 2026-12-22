@@ -82,7 +82,9 @@ export function drawHUD(ctx, state, t) {
 
   // corner name toast + centre message
   if (cornerName) {
-    panel(ctx, W / 2 - 210, 24, 420, 44, 0.55);
+    ctx.font = `800 22px ${FONT}`;
+    const toastW = Math.min(640, ctx.measureText(cornerName).width + 48);
+    panel(ctx, W / 2 - toastW / 2, 24, toastW, 44, 0.55);
     text(ctx, cornerName, W / 2, 47, 22, "#ffe9b8", 800, "center");
   }
   if (message && message.until > t) {
@@ -92,9 +94,10 @@ export function drawHUD(ctx, state, t) {
     roundRect(ctx, W / 2 - w / 2, 128, w, 64, 16); ctx.fill();
     text(ctx, message.text, W / 2, 161, 40, message.color || "#ffd93d", 900, "center");
   }
-  // controls strip
-  text(ctx, "A/D steer · W/S pedals · SHIFT let line out (climb) · CTRL wind in (dive) · E item",
-    W / 2, H - 16, 15, "rgba(255,248,230,0.75)", 600, "center");
+  // controls strip on its own pill, clear of both bottom panels
+  panel(ctx, W / 2 - 268, H - 34, 536, 28, 0.55);
+  text(ctx, "A/D steer · SHIFT climb · CTRL dive · E item",
+    W / 2, H - 20, 15, "rgba(255,248,230,0.9)", 700, "center");
 }
 
 function drawMinimap(ctx, state) {
@@ -198,12 +201,12 @@ export function drawGridOverlay(ctx, state, t, showRoster = true) {
   }
   // roster strip
   if (!showRoster) return;
-  panel(ctx, 120, H - 118, W - 240, 86, 0.72);
+  panel(ctx, 120, H - 128, W - 240, 96, 0.72);
   karts.forEach((k, i) => {
     const x = 170 + i * 122;
-    ctx.fillStyle = k.color; ctx.beginPath(); ctx.arc(x, H - 88, 13, 0, 7); ctx.fill();
-    text(ctx, k.name, x, H - 56, 17, k.isPlayer ? "#ffd93d" : "#fff8e6", k.isPlayer ? 900 : 600, "center");
-    text(ctx, k.isPlayer ? "YOU" : k.rival.temperament, x, H - 38, 12, "#9fb7ff", 600, "center");
+    ctx.fillStyle = k.color; ctx.beginPath(); ctx.arc(x, H - 96, 13, 0, 7); ctx.fill();
+    text(ctx, k.name, x, H - 64, 17, k.isPlayer ? "#ffd93d" : "#fff8e6", k.isPlayer ? 900 : 600, "center");
+    text(ctx, k.isPlayer ? "YOU" : k.rival.temperament, x, H - 44, 12, "#9fb7ff", 600, "center");
   });
 }
 

@@ -137,15 +137,26 @@ function drawBridge(ctx, track, cam, bridge, playerAlt) {
   // deck + hanging banner: the clearance line the kite must dive under
   const deckH = Math.max(6, 1.6 * lTop.scale);
   ctx.fillStyle = "#8a6844"; ctx.fillRect(lTop.x - 8, lTop.y - deckH, (rTop.x - lTop.x) + 16, deckH);
-  ctx.fillStyle = warn ? "#e63946" : "#2a9d8f";
-  ctx.fillRect(lTop.x - 8, lTop.y - 2, (rTop.x - lTop.x) + 16, Math.max(3, 0.35 * lTop.scale));
+  const barH = Math.max(5, 0.55 * lTop.scale);
+  for (let x = lTop.x - 8, i = 0; x < rTop.x + 8; x += 18, i++) { // striped clearance line
+    ctx.fillStyle = i % 2 ? "#fff8e6" : (warn ? "#e63946" : "#2a9d8f");
+    ctx.fillRect(x, lTop.y - 2, Math.min(18, rTop.x + 8 - x), barH);
+  }
+  ctx.fillStyle = warn ? "#e63946" : "#2a9d8f"; // dive chevrons on both posts
+  for (const px of [lTop.x + 0.35 * lTop.scale, rTop.x - 0.35 * lTop.scale]) {
+    for (let i = 0; i < 2; i++) {
+      const cy = lTop.y + (1.6 + i * 1.5) * lTop.scale, cs = Math.max(5, 0.75 * lTop.scale);
+      ctx.beginPath(); ctx.moveTo(px - cs, cy); ctx.lineTo(px + cs, cy); ctx.lineTo(px, cy + cs);
+      ctx.closePath(); ctx.fill();
+    }
+  }
   // hanging lanterns + sign
   const midX = (lTop.x + rTop.x) / 2;
   ctx.fillStyle = "#fff8e6";
-  const signW = Math.min(300, (rTop.x - lTop.x) * 0.52), signH = Math.max(12, 1.5 * lTop.scale);
+  const signW = Math.min(340, Math.max(190, (rTop.x - lTop.x) * 0.62)), signH = Math.max(22, 1.9 * lTop.scale);
   ctx.fillRect(midX - signW / 2, lTop.y - deckH - signH - 4, signW, signH);
   ctx.fillStyle = warn ? "#c1121f" : "#264653";
-  ctx.font = `700 ${Math.max(9, Math.min(24, 1.05 * lTop.scale))}px system-ui, sans-serif`;
+  ctx.font = `800 ${Math.max(14, Math.min(26, 1.35 * lTop.scale))}px system-ui, sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(warn ? "DIVE! KITE TOO HIGH" : "LOW BRIDGE — DIVE KITE", midX, lTop.y - deckH - signH / 2 - 4);
   for (let i = 0; i <= 6; i++) {
@@ -194,10 +205,10 @@ function drawItem(ctx, track, cam, item, t, now) {
 function kitePath(ctx, shape, s) {
   ctx.beginPath();
   if (shape === "bird" || shape === "owl" || shape === "phoenix") {
-    ctx.moveTo(0, -0.5 * s); ctx.quadraticCurveTo(1.5 * s, -1.1 * s, 2.1 * s, -0.1 * s);
-    ctx.quadraticCurveTo(1.1 * s, 0.25 * s, 0.35 * s, 0.55 * s); ctx.lineTo(0, 0.3 * s);
-    ctx.lineTo(-0.35 * s, 0.55 * s); ctx.quadraticCurveTo(-1.1 * s, 0.25 * s, -2.1 * s, -0.1 * s);
-    ctx.quadraticCurveTo(-1.5 * s, -1.1 * s, 0, -0.5 * s);
+    ctx.moveTo(0, -0.72 * s); ctx.quadraticCurveTo(1.25 * s, -1.35 * s, 2.15 * s, -0.85 * s);
+    ctx.quadraticCurveTo(1.35 * s, -0.1 * s, 0.4 * s, 0.5 * s); ctx.lineTo(0, 0.22 * s);
+    ctx.lineTo(-0.4 * s, 0.5 * s); ctx.quadraticCurveTo(-1.35 * s, -0.1 * s, -2.15 * s, -0.85 * s);
+    ctx.quadraticCurveTo(-1.25 * s, -1.35 * s, 0, -0.72 * s);
   } else if (shape === "fish" || shape === "shark" || shape === "turtle") {
     ctx.moveTo(-1.7 * s, 0); ctx.quadraticCurveTo(-0.4 * s, -0.95 * s, 0.9 * s, -0.5 * s);
     ctx.lineTo(1.8 * s, -1.0 * s); ctx.lineTo(1.55 * s, 0); ctx.lineTo(1.8 * s, 1.0 * s);
@@ -235,7 +246,7 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
   const kx = base.x + drift + sway;
   // stylised altitude: a real 44 m kite 23 m ahead would leave the frame,
   // so height is compressed but stays monotonic and readable
-  const ky = base.y - 34 - kite.alt * (2.6 + 9.5 * sc / (sc + 24));
+  const ky = base.y - 34 - kite.alt * (3.3 + 11.5 * sc / (sc + 24));
   const snapped = kite.snapped > 0;
   // kite shadow on the asphalt — sells that the pull comes from above
   ctx.fillStyle = "rgba(20,16,40,0.34)";
@@ -244,12 +255,29 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
   ctx.fill();
   // tether line, taut and diagonal; strain shows as colour
   const strain = kite.tension / kite.stats.maxTension;
-  ctx.strokeStyle = snapped ? "rgba(255,255,255,0.25)" : strain > 0.72 ? "#ff5964" : strain > 0.45 ? "#ffd166" : "rgba(255,252,240,0.95)";
-  ctx.lineWidth = Math.max(1, (kart.isPlayer ? 0.16 : 0.11) * sc);
-  ctx.beginPath(); ctx.moveTo(base.x, base.y - 1.15 * sc);
   const sag = snapped ? 2.4 * sc : Math.max(0, 0.5 - strain) * 1.4 * sc;
-  ctx.quadraticCurveTo((base.x + kx) / 2, (base.y + ky) / 2 + sag, kx, ky + 0.8 * sc);
-  ctx.stroke();
+  const spoolX = base.x, spoolY = base.y - 1.5 * sc;
+  const ctrlX = (spoolX + kx) / 2 + wind.dir * strain * 1.1 * sc, ctrlY = (spoolY + ky) / 2 + sag;
+  const tetherPath = () => { ctx.beginPath(); ctx.moveTo(spoolX, spoolY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, kx, ky + 0.8 * sc); };
+  ctx.strokeStyle = "rgba(24,18,44,0.55)"; // dark underlay so the line reads on sky and sea
+  ctx.lineWidth = Math.max(1.8, (kart.isPlayer ? 0.24 : 0.17) * sc); tetherPath(); ctx.stroke();
+  ctx.strokeStyle = snapped ? "rgba(255,255,255,0.25)" : strain > 0.72 ? "#ff5964" : strain > 0.45 ? "#ffb340" : "rgba(255,252,240,0.98)";
+  ctx.lineWidth = Math.max(1.1, (kart.isPlayer ? 0.13 : 0.1) * sc); tetherPath(); ctx.stroke();
+  if (!snapped && strain > 0.3) { // pull chevrons flowing down the line: the kite drags the kart
+    ctx.fillStyle = strain > 0.72 ? "#ff5964" : "#ffd166";
+    for (let i = 0; i < 3; i++) {
+      const u = 0.28 + i * 0.24, v = 1 - u;
+      const px = v*v*spoolX + 2*v*u*ctrlX + u*u*kx, py = v*v*spoolY + 2*v*u*ctrlY + u*u*(ky + 0.8 * sc);
+      const tx = 2*v*(ctrlX-spoolX) + 2*u*(kx-ctrlX), ty = 2*v*(ctrlY-spoolY) + 2*u*(ky + 0.8*sc - ctrlY);
+      const tl = Math.hypot(tx, ty) || 1, ux = tx/tl, uy = ty/tl, cs = Math.max(2.5, 0.26 * sc);
+      ctx.beginPath();
+      ctx.moveTo(px - ux*cs, py - uy*cs);
+      ctx.lineTo(px + uy*cs*0.62, py - ux*cs*0.62);
+      ctx.lineTo(px - uy*cs*0.62, py + ux*cs*0.62);
+      ctx.closePath(); ctx.fill();
+    }
+  }
   // kart body (wooden festival kart, seen from behind-above)
   const w = 2.5 * sc, h = 1.55 * sc;
   ctx.fillStyle = "rgba(0,0,0,0.35)";
@@ -258,6 +286,9 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
   for (const [wx, wy, wr] of [[-0.52, 0.1, 0.34], [0.52, 0.1, 0.34], [-0.46, -0.62, 0.27], [0.46, -0.62, 0.27]]) {
     ctx.beginPath(); ctx.ellipse(base.x + wx * w, base.y + wy * sc, wr * sc, wr * 1.25 * sc, 0, 0, 7); ctx.fill();
   }
+  ctx.save(); // body leans toward the kite's sideways pull
+  ctx.translate(base.x, base.y); ctx.rotate(wind.dir * strain * 0.055 + Math.sin(t * 2.1 + kart.wobble) * 0.012);
+  ctx.translate(-base.x, -base.y);
   ctx.fillStyle = kart.color;
   roundRect(ctx, base.x - w / 2, base.y - h, w, h, 0.32 * sc); ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.28)";
@@ -273,12 +304,23 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
   ctx.beginPath(); ctx.arc(base.x, base.y - h * 1.32, 0.46 * sc, 0, 7); ctx.fill();
   ctx.fillStyle = kart.color;
   ctx.beginPath(); ctx.arc(base.x, base.y - h * 1.4, 0.46 * sc, Math.PI, 0); ctx.fill();
+  ctx.restore();
   // the kite itself
   ctx.save(); ctx.translate(kx, ky); ctx.rotate(Math.sin(t * 1.3 + kart.wobble) * 0.14 + wind.dir * 0.1);
-  const ks = (kart.isPlayer ? 4.6 : 4.1) * Math.sqrt(sc);
+  const ks = (kart.isPlayer ? 4.9 : 4.2) * Math.sqrt(sc);
   ctx.fillStyle = kart.color; kitePath(ctx, kart.kiteShape, ks); ctx.fill();
-  ctx.strokeStyle = "rgba(38,32,54,0.65)"; ctx.lineWidth = Math.max(1, 0.09 * sc); ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.5)"; kitePath(ctx, kart.kiteShape, ks * 0.55); ctx.fill();
+  ctx.save(); kitePath(ctx, kart.kiteShape, ks); ctx.clip(); // shaded lee panel
+  ctx.fillStyle = "rgba(38,32,80,0.30)"; ctx.fillRect(0, -ks * 1.8, ks * 2.4, ks * 3.6);
+  ctx.fillStyle = "rgba(255,255,255,0.34)"; ctx.fillRect(-ks * 2.4, -ks * 1.8, ks * 1.15, ks * 3.6);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(38,32,54,0.85)"; ctx.lineWidth = Math.max(1.4, 0.11 * sc);
+  kitePath(ctx, kart.kiteShape, ks); ctx.stroke();
+  // bamboo spars: the cross every paper kite is built on
+  ctx.strokeStyle = "rgba(74,52,32,0.9)"; ctx.lineWidth = Math.max(1.2, 0.09 * sc);
+  ctx.beginPath(); ctx.moveTo(0, -ks * 0.95); ctx.lineTo(0, ks * 1.05);
+  ctx.moveTo(-ks * 1.25, -ks * 0.12); ctx.lineTo(ks * 1.25, -ks * 0.12); ctx.stroke();
+  ctx.fillStyle = "#fff8e6"; ctx.beginPath(); ctx.arc(0, -ks * 0.12, ks * 0.17, 0, 7); ctx.fill();
+  ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(0, -ks * 0.12, ks * 0.08, 0, 7); ctx.fill();
   // ribbon tail
   for (let i = 1; i <= 4; i++) {
     const tx2 = Math.sin(t * 3 + kart.wobble + i * 1.1) * ks * 0.22 - wind.dir * i * ks * 0.13;
@@ -288,6 +330,16 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
     ctx.fillRect(-ks * 0.2, -ks * 0.08, ks * 0.4, ks * 0.16); ctx.restore();
   }
   ctx.restore();
+  if (kart.isPlayer && !snapped && kite.alt > 30) { // wind streaming over the sail
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+    for (let i = 0; i < 5; i++) {
+      const off = (i - 2) * ks * 0.85, ph = ((t * 260 + i * 67) % 190) - 95;
+      const sx = kx + off - wind.dir * ph, sy = ky - ks * 1.5 + Math.abs(i - 2) * ks * 0.5;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + wind.dir * 34, sy - 7, sx + wind.dir * 68, sy); ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+  }
   if (snapped) {
     ctx.fillStyle = "#ff5964"; ctx.font = `800 ${Math.max(10, 0.9 * sc)}px system-ui`;
     ctx.textAlign = "center"; ctx.fillText("TETHER SNAPPED", base.x, ky - ks * 1.8);
@@ -324,14 +376,14 @@ export function drawRace(ctx, state, t) {
   const sorted = [...karts].map(k => {
     const p = project(cam, pointAt(track, k.s, k.lat));
     return { k, z: p ? p.z : -1 };
-  }).filter(o => o.z > 2.5 && o.z < 320).sort((a, b) => b.z - a.z);
+  }).filter(o => o.z < 320 && (state.scene !== "race" || o.k.isPlayer ? o.z > 2.5 : o.z > 16)) // race: rivals behind the chase cam are culled, not cropped giants.sort((a, b) => b.z - a.z);
   const bridgesDrawn = new Set();
   for (const { k, z } of sorted) {
     for (const b of track.bridges) {
       const d = ahead(track, cam.s - 23, b.s);
       if (d > z && !bridgesDrawn.has(b)) { drawBridge(ctx, track, cam, b, player.kite.alt); bridgesDrawn.add(b); }
     }
-    drawKart(ctx, track, cam, k, wind, t, { label: true });
+    drawKart(ctx, track, cam, k, wind, t, { label: state.scene === "race" }); // grid roster already names everyone
   }
   for (const b of track.bridges) if (!bridgesDrawn.has(b)) drawBridge(ctx, track, cam, b, player.kite.alt);
   // speed streaks when the kite is really pulling

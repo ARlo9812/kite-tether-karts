@@ -190,11 +190,19 @@ function menuKeys() {
 function stageShot(kind) {
   state.menu.kite = 3; state.menu.spool = 2;
   if (kind === "title") { setupRace(0, "cup"); state.countdown = 0; advance(26); state.scene = "title"; return; }
-  if (kind === "grid") { setupRace(0, "cup"); state.countdown = 2.4; state.scene = "grid"; return; }
+  if (kind === "grid") {
+    setupRace(0, "cup"); state.countdown = 2.4;
+    // staged grid: whole field in two columns, kites already up
+    placeField(1460, 26,
+      [0, 3, 11, 14, 22, 25, 33, 36],
+      [-0.42, 0.42, -0.42, 0.42, -0.42, 0.42, -0.42, 0.42],
+      [26, 30, 24, 32, 22, 30, 27, 34]);
+    state.scene = "grid"; return;
+  }
   if (kind === "bridge") {
     setupRace(5, "cup"); state.countdown = 0;
     const b = state.track.bridges[2];
-    placeField(b.s - 58, 17,
+    placeField(b.s - 72, 17,
       [0, 30, 52, -8, -12, 78, -15, 105],
       [0, -0.5, 0.45, 0.7, -0.75, -0.1, 0.35, 0.6],
       [17, 15, 38, 21, 14, 19, 26, 16]); // field diving, one rival still high
@@ -211,16 +219,17 @@ function stageShot(kind) {
     state.unlockMsg = "Medal earned! Frigate Bird kite unlocked in the garage";
     state.scene = "results"; return;
   }
-  // hero race frame: full field on a seaside bend, kites high
+  // hero frame: the bridge decision. Player kite high and pulling hard,
+  // low bridge ahead, the rival beside already diving under it.
   setupRace(0, "cup"); state.countdown = 0;
-  // pack shot: player 3rd, two rivals ahead, five framing the foreground
-  placeField(state.track.length * 0.32, 44,
-    [0, 38, 84, -6.5, -9.5, -12, -8, -13.5],
-    [0, -0.52, 0.42, 0.8, -0.85, 0.52, -0.5, 0.9],
-    [44, 39, 47, 33, 24, 41, 29, 36]);
-  state.player.kite.tension = 58;
+  const bridge = state.track.bridges[0];
+  placeField(bridge.s - 66, 44,
+    [0, 46, 88, 9, -7, -11, -15, -19],
+    [-0.48, -0.52, 0.3, 0.62, 0.8, -0.85, 0.52, -0.5],
+    [44, 47, 18, 14, 33, 24, 41, 29]); // leader high, 2nd + neighbour already diving
+  state.player.kite.tension = 64;
   state.player.speed = 96; state.player.item = "scissors";
-  state.cornerName = "Gull Post Bend — kite high, pulling hard";
+  state.cornerName = "Low Footbridge — dive, or snag the kite";
   state.scene = "race";
 }
 function placeField(playerS, playerAlt, offsets, lats, alts) {
