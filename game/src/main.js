@@ -202,10 +202,10 @@ function stageShot(kind) {
   if (kind === "bridge") {
     setupRace(5, "cup"); state.countdown = 0;
     const b = state.track.bridges[2];
-    placeField(b.s - 72, 17,
-      [0, 30, 52, -8, -12, 78, -15, 105],
-      [0, -0.5, 0.45, 0.7, -0.75, -0.1, 0.35, 0.6],
-      [17, 15, 38, 21, 14, 19, 26, 16]); // field diving, one rival still high
+    placeField(b.s - 70, 17,
+      [0, 18, 34, -4, -6, 46, -3, 58],
+      [-0.25, -0.55, 0.45, 0.72, -0.8, -0.1, 0.3, 0.6],
+      [17, 15, 38, 21, 14, 19, 24, 16]); // pack diving, one rival still high
     state.player.speed = 64;
     state.scene = "race"; return;
   }
@@ -219,17 +219,18 @@ function stageShot(kind) {
     state.unlockMsg = "Medal earned! Frigate Bird kite unlocked in the garage";
     state.scene = "results"; return;
   }
-  // hero frame: the bridge decision. Player kite high and pulling hard,
-  // low bridge ahead, the rival beside already diving under it.
+  // hero frame: dense pack race at sunset. Player 2nd, kite high and
+  // pulling hard, rivals shoulder to shoulder with kites filling the sky,
+  // low bridge ahead as the second read: dive, or snag.
   setupRace(0, "cup"); state.countdown = 0;
   const bridge = state.track.bridges[0];
-  placeField(bridge.s - 66, 44,
-    [0, 46, 88, 9, -7, -11, -15, -19],
-    [-0.48, -0.52, 0.3, 0.62, 0.8, -0.85, 0.52, -0.5],
-    [44, 47, 18, 14, 33, 24, 41, 29]); // leader high, 2nd + neighbour already diving
-  state.player.kite.tension = 64;
-  state.player.speed = 96; state.player.item = "scissors";
-  state.cornerName = "Low Footbridge — dive, or snag the kite";
+  placeField(bridge.s - 84, 46,
+    [0, 16, -3, -5, -6, -4, 30, -6.5],
+    [-0.42, 0.25, 0.78, -0.85, 0.1, -0.6, 0.55, 0.45],
+    [46, 48, 15, 41, 36, 44, 39, 33]); // leader high, neighbour already diving
+  state.player.kite.tension = 72;
+  state.player.speed = 104; state.player.item = "scissors";
+  state.cornerName = "Pack race — every kite is an engine";
   state.scene = "race";
 }
 function placeField(playerS, playerAlt, offsets, lats, alts) {

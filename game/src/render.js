@@ -344,7 +344,7 @@ export function drawKart(ctx, track, cam, kart, wind, t, opts = {}) {
     ctx.fillStyle = "#ff5964"; ctx.font = `800 ${Math.max(10, 0.9 * sc)}px system-ui`;
     ctx.textAlign = "center"; ctx.fillText("TETHER SNAPPED", base.x, ky - ks * 1.8);
   }
-  if (opts.label && !kart.isPlayer && base.z > 20 && base.z < 85 && ky > 96 && ky < 510) {
+  if (opts.label && !kart.isPlayer && base.z > 24 && base.z < 62 && ky > 110 && ky < 480) {
     const intent = intentLabel(kart, track);
     ctx.font = `700 ${Math.max(11, Math.min(17, 0.85 * sc))}px system-ui`;
     ctx.textAlign = "center";
